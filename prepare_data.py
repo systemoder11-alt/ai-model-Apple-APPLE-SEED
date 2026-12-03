@@ -19,10 +19,10 @@ MIN_CHARS_PER_SAMPLE = 80
 def clean_text(value):
     if not isinstance(value, str):
         return ""
-    value = value.replace("\\r", "\\n")
+    value = value.replace("\r", "\n")
     value = re.sub(r"<[^>]+>", " ", value)
-    value = re.sub(r"[ \\t]+", " ", value)
-    value = re.sub(r"\\n{3,}", "\\n\\n", value)
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\n{3,}", "\n\n", value)
     value = value.strip()
     if len(value) > MAX_CHARS_PER_SAMPLE:
         value = value[:MAX_CHARS_PER_SAMPLE]
@@ -65,7 +65,7 @@ def main():
     if not collected:
         raise RuntimeError("No usable text was collected from the selected datasets.")
 
-    OUTPUT_PATH.write_text("\\n\\n".join(collected) + "\\n", encoding="utf-8")
+    OUTPUT_PATH.write_text("\n\n".join(collected) + "\n", encoding="utf-8")
     total_chars = sum(len(item) for item in collected)
     print(f"Saved {len(collected):,} examples / {total_chars:,} characters to {OUTPUT_PATH}")
     print("Dataset license: Apache-2.0. Keep this source information with the project.")
