@@ -6,13 +6,13 @@ import torch
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from config import CHECKPOINT_PATH, TOKENIZER_PATH
+from config import BEST_CHECKPOINT_PATH, TOKENIZER_PATH
 from model import AppleSeedLanguageModel
 from tokenizer import CharacterTokenizer
 
 app = FastAPI(title="APPLE SEED 0.4 inference API", docs_url=None, redoc_url=None)
 device = "cuda" if torch.cuda.is_available() else "cpu"
-checkpoint_path = Path(CHECKPOINT_PATH)
+checkpoint_path = Path(BEST_CHECKPOINT_PATH)
 tokenizer_path = Path(TOKENIZER_PATH)
 model = None
 tokenizer = None
@@ -25,7 +25,7 @@ def load_model():
 
     if not checkpoint_path.exists() or not tokenizer_path.exists():
         raise RuntimeError(
-            "APPLE SEED 0.4 checkpoint/tokenizer missing. Train the 0.4 model first."
+            "APPLE SEED 0.4 best checkpoint/tokenizer missing. Train the 0.4 model first."
         )
 
     checkpoint = torch.load(
