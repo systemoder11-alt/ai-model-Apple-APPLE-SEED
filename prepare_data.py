@@ -33,7 +33,7 @@ def clean_text(value):
     value = value.strip()
 
     if len(value) > MAX_CHARS_PER_SAMPLE:
-        value = value[:MAX_CHARS_PER_SAMPLE].rsplit(" ", 1)[0].strip()
+        value = value[:MAX_CHARS_PER_SAMPLE]
 
     return value
 
