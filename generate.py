@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from config import CHECKPOINT_PATH, TOKENIZER_PATH
+from config import BEST_CHECKPOINT_PATH, TOKENIZER_PATH
 from model import AppleSeedLanguageModel
 from tokenizer import CharacterTokenizer
 
@@ -20,11 +20,11 @@ def main():
     if not 0 < args.top_p <= 1:
         parser.error("--top-p must be greater than 0 and at most 1")
 
-    checkpoint_path = Path(CHECKPOINT_PATH)
+    checkpoint_path = Path(BEST_CHECKPOINT_PATH)
     tokenizer_path = Path(TOKENIZER_PATH)
     if not checkpoint_path.exists() or not tokenizer_path.exists():
         raise FileNotFoundError(
-            "APPLE SEED 0.4 checkpoint not found. Run python train.py first."
+            "APPLE SEED 0.4 best checkpoint not found. Run python train.py first."
         )
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
