@@ -10,7 +10,7 @@ from config import CHECKPOINT_PATH, TOKENIZER_PATH, DATA_PATH, MODEL_CONFIG
 from model import AppleSeedLanguageModel
 from tokenizer import CharacterTokenizer
 
-app = FastAPI(title="APPLE SEED inference API", docs_url=None, redoc_url=None)
+app = FastAPI(title="APPLE SEED 0.3 inference API", docs_url=None, redoc_url=None)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 checkpoint_path = Path(CHECKPOINT_PATH)
 tokenizer_path = Path(TOKENIZER_PATH)
@@ -52,7 +52,7 @@ class GenerateRequest(BaseModel):
 
 @app.get("/")
 def health():
-    return {"status": "online", "name": "APPLE SEED", "trained_checkpoint_loaded": trained_checkpoint_loaded}
+    return {"status": "online", "name": "APPLE SEED 0.3", "trained_checkpoint_loaded": trained_checkpoint_loaded}
 
 
 @app.post("/generate")
