@@ -1,62 +1,51 @@
-# APPLE SEED 0.1
+# APPLE SEED 0.3
 
-APPLE SEED는 무작위 초기화한 언어 모델을 직접 학습하는 실험 프로젝트입니다. 기존 Gemini, GPT, GPT-OSS 등의 사전학습 가중치를 사용하지 않습니다.
+APPLE SEED는 작은 Decoder-only Transformer 언어 모델을 직접 학습하는 실험 프로젝트입니다. 외부 사전학습 가중치를 사용하지 않습니다.
 
-## 0.1 목표
+## 0.3 변경 사항
 
-- 한국어 문자 단위 토크나이저
-- Decoder-only Transformer 언어 모델
-- PyTorch 기반 학습 및 텍스트 생성
-- Google Colab GPU에서 작은 규모의 학습 실험
+- 한국어 학습 데이터 준비 스크립트 추가
+- maywell/korean_textbooks에서 필요한 일부 샘플만 스트리밍 방식으로 수집
+- tiny-textbooks, claude_evol, ko_wikidata 세 가지 하위 데이터만 사용
+- 중복 제거 및 텍스트 정리
+- 모델 문맥 길이와 임베딩 크기 조정
+- 0.3 전용 체크포인트 경로 사용
 
-> 이 버전은 학습 파이프라인을 검증하기 위한 작은 기초 모델입니다. data/train.txt의 샘플만으로는 자연스러운 범용 대화 능력을 기대할 수 없습니다. 의미 있는 성능을 얻으려면 양질의 학습 텍스트가 충분히 필요합니다.
+## 실행 순서
 
-## 프로젝트 구조
+```bash
+pip install -r requirements.txt
+python prepare_data.py
+python smoke_test.py
+python train.py
+python generate.py --prompt "안녕하세요. 저는"
+```
 
-- config.py: 모델 및 학습 설정
-- tokenizer.py: 문자 단위 토크나이저
-- model.py: Transformer 모델
-- train.py: 처음부터 학습하고 체크포인트 저장
-- generate.py: 저장된 모델로 텍스트 생성
-- smoke_test.py: 데이터, 토크나이저, 모델의 빠른 동작 확인
-- data/train.txt: 작은 테스트용 한국어 샘플 데이터
+Colab 셀에서는 각 명령 앞에 `!`를 붙여 실행할 수 있습니다.
 
-## Google Colab에서 실행
+## 데이터
 
-1. 저장소의 apple-seed-v0.1 브랜치를 ZIP으로 내려받아 Colab에 업로드하거나, 인증된 GitHub 연결로 가져옵니다.
-2. Colab 런타임 유형에서 GPU를 선택합니다.
-3. 저장소 폴더에서 아래 명령을 실행합니다.
+기본 수집량은 tiny-textbooks 1,200개, claude_evol 500개, ko_wikidata 500개입니다. 전체 데이터셋 6.8GB를 통째로 받지 않고, Hugging Face streaming으로 각 하위 데이터의 일부만 순회합니다.
 
-    pip install -r requirements.txt
-    python smoke_test.py
-    python train.py
-    python generate.py --prompt "안녕하세요. 저는"
+원본 데이터셋: https://huggingface.co/datasets/maywell/korean_textbooks
 
-Colab 노트북 셀에서는 명령 앞에 !를 붙여 실행할 수 있습니다.
-
-## 학습 데이터 추가
-
-자신이 작성했거나 학습에 사용할 권한을 받은 한국어 텍스트를 data/train.txt에 추가하세요. 개인정보, 비공개 대화, 무단 수집한 콘텐츠는 넣지 마세요.
-
-문자 단위 토크나이저이므로 학습 데이터에 등장하지 않은 글자는 <unk>로 처리됩니다. 새 글자를 추가한 뒤에는 토크나이저를 새로 만들기 위해 모델을 처음부터 다시 학습해야 합니다.
+라이선스: Apache-2.0. 데이터셋 작성자는 학습 목적에 맞게 추가 가공한 뒤 사용하도록 안내합니다. 이 프로젝트에서는 짧은 텍스트 정리, 길이 제한, 중복 제거를 수행합니다.
 
 ## 주요 설정
 
-기본 설정은 작은 실험을 위한 값입니다.
-
+- Context length: 192
 - Transformer layers: 4
 - Attention heads: 4
-- Embedding size: 128
-- Context length: 128
-- Batch size: 32
-- Training steps: 500
-
-GPU 메모리가 부족하면 config.py의 batch_size나 block_size를 줄이세요.
+- Embedding size: 160
+- Batch size: 16
+- Training steps: 4,000
 
 ## 체크포인트
 
-학습 결과는 checkpoints/seed-v0.1.pt와 checkpoints/tokenizer.json에 저장됩니다. 체크포인트는 Git에 올리지 않도록 설정되어 있습니다.
+학습 결과는 `checkpoints/seed-v0.3.pt`와 `checkpoints/tokenizer.json`에 저장됩니다.
 
-## 라이선스와 데이터
+0.3은 학습 데이터와 토크나이저가 바뀌므로 이전 버전 체크포인트와 호환되지 않습니다. 새 데이터로 처음부터 학습해야 합니다.
 
-코드와 모델의 공개 라이선스는 아직 지정하지 않았습니다. 학습에 사용하는 데이터는 직접 작성했거나 사용 허가를 받은 자료여야 합니다.
+## 주의
+
+모델은 작은 실험용이며, 데이터 일부만 학습했다고 일반적인 대화 능력이 보장되지는 않습니다. 학습 후 동일한 테스트 문장으로 결과를 비교하세요.
