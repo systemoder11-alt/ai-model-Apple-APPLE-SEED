@@ -134,10 +134,13 @@ class AppleSeedLanguageModel(nn.Module):
         max_new_tokens=100,
         temperature=1.0,
         top_k=None,
+        top_p=1.0,
         eos_token_id=None,
     ):
         if temperature <= 0:
             raise ValueError("temperature must be greater than zero")
+        if not 0 < top_p <= 1:
+            raise ValueError("top_p must be greater than zero and at most one")
 
         self.eval()
         for _ in range(max_new_tokens):
@@ -151,6 +154,22 @@ class AppleSeedLanguageModel(nn.Module):
                 threshold = values[:, [-1]]
                 next_token_logits = next_token_logits.masked_fill(
                     next_token_logits < threshold, float("-inf")
+                )
+
+            if top_p < 1.0:
+                sorted_logits, sorted_indices = torch.sort(
+                    next_token_logits, descending=True, dim=-1
+                )
+                sorted_probabilities = F.softmax(sorted_logits, dim=-1)
+                cumulative_probabilities = torch.cumsum(sorted_probabilities, dim=-1)
+                remove = cumulative_probabilities > top_p
+                remove[..., 1:] = remove[..., :-1].clone()
+                remove[..., 0] = False
+                indices_to_remove = torch.zeros_like(remove).scatter(
+                    -1, sorted_indices, remove
+                )
+                next_token_logits = next_token_logits.masked_fill(
+                    indices_to_remove, float("-inf")
                 )
 
             probabilities = F.softmax(next_token_logits, dim=-1)
