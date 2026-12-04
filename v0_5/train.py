@@ -166,6 +166,7 @@ def load_checkpoint(path, model, optimizer, scaler, device):
 
 
 def main():
+    global TRAIN_TEXT, VAL_TEXT, CACHE_DIR, LAST_CHECKPOINT, BEST_CHECKPOINT
     parser = argparse.ArgumentParser(description="Train APPLE SEED 0.5.")
     parser.add_argument("--max-iters", type=int, default=TRAIN_CONFIG["max_iters"])
     parser.add_argument("--batch-size", type=int, default=TRAIN_CONFIG["batch_size"])
@@ -178,13 +179,12 @@ def main():
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
 
-    global TRAIN_TEXT, VAL_TEXT, CACHE_DIR, LAST_CHECKPOINT, BEST_CHECKPOINT
     data_dir = Path(args.data_dir).expanduser().resolve()
     checkpoint_dir = Path(args.checkpoint_dir).expanduser().resolve()
     TRAIN_TEXT = data_dir / "train.txt"
     VAL_TEXT = data_dir / "val.txt"
     CACHE_DIR = data_dir / "token_cache"
-    CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
     LAST_CHECKPOINT = checkpoint_dir / "seed-v0.5-last.pt"
     BEST_CHECKPOINT = checkpoint_dir / "seed-v0.5-best.pt"
     if args.resume is None:
