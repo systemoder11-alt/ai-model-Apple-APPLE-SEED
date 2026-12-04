@@ -18,6 +18,8 @@ def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
     chunks = re.split(r"\\n\\s*\\n", raw)
+    if len(chunks) == 1:
+        chunks = raw.splitlines()
     return [clean(x) for x in chunks if len(clean(x)) >= min_chars]
 
 
