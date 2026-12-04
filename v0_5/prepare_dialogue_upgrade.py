@@ -17,11 +17,7 @@ def clean(text):
 def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
-    # Support files containing literal escaped newline sequences as well as real newlines.
-    raw = raw.replace("\\r\\n", "\n").replace("\\r", "\n")
-    raw = raw.replace("\\n", "\n")
-    # The corpus format is one document per non-empty line. Using blank-paragraph
-    # splitting here can accidentally merge thousands of documents into a few chunks.
+    # The corpus uses one document per physical line. Preserve literal \\n text inside documents.
     documents = raw.splitlines()
     return [clean(x) for x in documents if len(clean(x)) >= min_chars]
 
