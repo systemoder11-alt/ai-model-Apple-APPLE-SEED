@@ -17,6 +17,8 @@ def clean(text):
 def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
+    raw = raw.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    raw = raw.replace("\\\\n", "\\n")
     chunks = re.split(r"\n\s*\n", raw)
     if len(chunks) == 1:
         chunks = raw.splitlines()
