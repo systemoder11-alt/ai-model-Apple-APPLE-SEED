@@ -11,23 +11,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "data" / "v0.5-clean"
 SUPPORTED = {".txt", ".csv", ".jsonl", ".ndjson"}
-DISCUSSION_RE = re.compile(r"(?im)(?:^|\\s)\\*{0,2}(?:Phi|Epsilon)\\*{0,2}\\s*:")
-SENTENCE_RE = re.compile(r"(?<=[.!?。！？])\\s+|\\n+")
+DISCUSSION_RE = re.compile(r"(?im)(?:^|\s)\*{0,2}(?:Phi|Epsilon)\*{0,2}\s*:")
+SENTENCE_RE = re.compile(r"(?<=[.!?。！？])\s+|\n+")
 
 
 def clean_text(value):
     if not isinstance(value, str):
         return ""
     value = unicodedata.normalize("NFKC", value)
-    value = value.replace("\\x00", " ")
-    value = re.sub(r"[\\u200b-\\u200f\\ufeff]", "", value)
-    value = re.sub(r"[ \\t]+", " ", value)
-    value = re.sub(r"\\n{3,}", "\\n\\n", value)
+    value = value.replace("\x00", " ")
+    value = re.sub(r"[\u200b-\u200f\ufeff]", "", value)
+    value = re.sub(r"[ \t]+", " ", value)
+    value = re.sub(r"\n{3,}", "\n\n", value)
     return value.strip()
 
 
 def split_document(text, min_chars):
-    parts = re.split(r"\\n\\s*\\n", text)
+    parts = re.split(r"\n\s*\n", text)
     return [p.strip() for p in parts if len(p.strip()) >= min_chars]
 
 
@@ -35,7 +35,7 @@ def is_repetitive(text, threshold=0.4, min_sentences=5):
     sentences = [s.strip() for s in SENTENCE_RE.split(text) if len(s.strip()) >= 12]
     if len(sentences) < min_sentences:
         return False
-    normalized = [re.sub(r"\\s+", " ", s).casefold() for s in sentences]
+    normalized = [re.sub(r"\s+", " ", s).casefold() for s in sentences]
     counts = Counter(normalized)
     repeated = sum(count for count in counts.values() if count > 1)
     return repeated / len(normalized) >= threshold
@@ -43,7 +43,7 @@ def is_repetitive(text, threshold=0.4, min_sentences=5):
 
 def read_txt(path, field):
     text = path.read_text(encoding="utf-8-sig", errors="replace")
-    yield from re.split(r"\\n\\s*\\n", text)
+    yield from re.split(r"\n\s*\n", text)
 
 
 def read_csv(path, field):
@@ -69,7 +69,7 @@ def read_jsonl(path, field):
             for key in field.split("."):
                 value = value.get(key) if isinstance(value, dict) else None
             if isinstance(value, list):
-                value = "\\n\\n".join(str(x) for x in value if isinstance(x, str))
+                value = "\n\n".join(str(x) for x in value if isinstance(x, str))
             yield value
 
 
@@ -198,16 +198,16 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     def write_text(path, rows):
-        with path.open("w", encoding="utf-8", newline="\\n") as f:
+        with path.open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
-                f.write(row["text"].replace("\\n", " ").strip() + "\\n")
+                f.write(row["text"].replace("\n", " ").strip() + "\n")
 
     write_text(output_dir / "train.txt", train_docs)
     write_text(output_dir / "val.txt", val_docs)
     quarantine_path = output_dir / "discussion_quarantine.jsonl"
     with quarantine_path.open("w", encoding="utf-8") as f:
         for row in quarantined:
-            f.write(json.dumps(row, ensure_ascii=False) + "\\n")
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     report = {
         "project": "APPLE SEED 0.5 clean corpus",
