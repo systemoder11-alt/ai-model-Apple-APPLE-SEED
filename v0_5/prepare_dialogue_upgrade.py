@@ -10,14 +10,14 @@ def clean(text):
     text = unicodedata.normalize("NFKC", str(text))
     text = text.replace("\\x00", " ")
     text = re.sub(r"[\\u200b-\\u200f\\ufeff]", "", text)
-    text = re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
     return text
 
 
 def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
-    chunks = re.split(r"\\n\\s*\\n", raw)
+    chunks = re.split(r"\n\s*\n", raw)
     if len(chunks) == 1:
         chunks = raw.splitlines()
     return [clean(x) for x in chunks if len(clean(x)) >= min_chars]
@@ -63,7 +63,7 @@ def sample_replay(items, count, seed):
 def write_split(output_dir, train, val):
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in (("train.txt", train), ("val.txt", val)):
-        with (output_dir / name).open("w", encoding="utf-8", newline="\\n") as f:
+        with (output_dir / name).open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
                 f.write(row.replace("\\n", " ").strip() + "\\n")
 
