@@ -17,12 +17,13 @@ def clean(text):
 def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
-    raw = raw.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    # Support files containing literal escaped newline sequences as well as real newlines.
+    raw = raw.replace("\\r\\n", "\n").replace("\\r", "\n")
     raw = raw.replace("\\n", "\n")
-    chunks = re.split(r"\n\s*\n", raw)
-    if len(chunks) == 1:
-        chunks = raw.splitlines()
-    return [clean(x) for x in chunks if len(clean(x)) >= min_chars]
+    # The corpus format is one document per non-empty line. Using blank-paragraph
+    # splitting here can accidentally merge thousands of documents into a few chunks.
+    documents = raw.splitlines()
+    return [clean(x) for x in documents if len(clean(x)) >= min_chars]
 
 
 def read_dialogue_documents(path, min_chars):
