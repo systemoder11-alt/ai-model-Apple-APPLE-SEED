@@ -18,7 +18,7 @@ def read_text_documents(path, min_chars):
     path = Path(path)
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
     raw = raw.replace("\\r\\n", "\\n").replace("\\r", "\\n")
-    raw = raw.replace("\\\\n", "\\n")
+    raw = raw.replace("\\n", "\n")
     chunks = re.split(r"\n\s*\n", raw)
     if len(chunks) == 1:
         chunks = raw.splitlines()
@@ -67,7 +67,8 @@ def write_split(output_dir, train, val):
     for name, rows in (("train.txt", train), ("val.txt", val)):
         with (output_dir / name).open("w", encoding="utf-8", newline="\n") as f:
             for row in rows:
-                f.write(row.replace("\\n", " ").strip() + "\\n")
+                normalized = re.sub(r"\s+", " ", row).strip()
+                f.write(normalized + "\n")
 
 
 def main():
