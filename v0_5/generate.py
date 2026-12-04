@@ -4,9 +4,12 @@ from pathlib import Path
 
 import torch
 
-from config import BEST_CHECKPOINT, CHECKPOINT_DIR, MODEL_CONFIG, TOKENIZER_PREFIX
+from config import CHECKPOINT_DIR, MODEL_CONFIG, TOKENIZER_PREFIX
 from model import AppleSeed05
 from tokenizer import AppleSeedTokenizer
+
+
+DEFAULT_CHECKPOINT = CHECKPOINT_DIR / "seed-v0.5-best.pt"
 
 
 def load_checkpoint(path, device):
@@ -48,7 +51,7 @@ def main():
     parser.add_argument(
         "--checkpoint",
         type=str,
-        default=str(BEST_CHECKPOINT),
+        default=str(DEFAULT_CHECKPOINT),
         help="Checkpoint path (default: v0.5 best checkpoint).",
     )
     parser.add_argument("--prompt", type=str, default=None, help="Generate once from this prompt.")
