@@ -172,9 +172,23 @@ def main():
     parser.add_argument("--grad-accum", type=int, default=TRAIN_CONFIG["gradient_accumulation_steps"])
     parser.add_argument("--eval-interval", type=int, default=TRAIN_CONFIG["eval_interval"])
     parser.add_argument("--eval-iters", type=int, default=TRAIN_CONFIG["eval_iters"])
-    parser.add_argument("--resume", type=str, default=str(LAST_CHECKPOINT))
+    parser.add_argument("--data-dir", type=str, default=str(TRAIN_TEXT.parent), help="Directory containing train.txt and val.txt.")
+    parser.add_argument("--checkpoint-dir", type=str, default=str(CHECKPOINT_DIR), help="Separate directory for checkpoints and token cache.")
+    parser.add_argument("--resume", type=str, default=None)
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
+
+    global TRAIN_TEXT, VAL_TEXT, CACHE_DIR, LAST_CHECKPOINT, BEST_CHECKPOINT
+    data_dir = Path(args.data_dir).expanduser().resolve()
+    checkpoint_dir = Path(args.checkpoint_dir).expanduser().resolve()
+    TRAIN_TEXT = data_dir / "train.txt"
+    VAL_TEXT = data_dir / "val.txt"
+    CACHE_DIR = data_dir / "token_cache"
+    CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+    LAST_CHECKPOINT = checkpoint_dir / "seed-v0.5-last.pt"
+    BEST_CHECKPOINT = checkpoint_dir / "seed-v0.5-best.pt"
+    if args.resume is None:
+        args.resume = str(LAST_CHECKPOINT)
 
     if min(args.max_iters, args.batch_size, args.grad_accum, args.eval_interval, args.eval_iters) < 1:
         raise ValueError("All training and evaluation counts must be at least 1.")
@@ -227,6 +241,8 @@ def main():
         )
         return
 
+    print(f"[data] directory={data_dir}")
+    print(f"[checkpoint-dir] {checkpoint_dir}")
     print(f"[data] train={train_count:,} tokens | validation={val_count:,} tokens")
     print(f"[model] parameters={sum(p.numel() for p in model.parameters()):,}")
     print(
