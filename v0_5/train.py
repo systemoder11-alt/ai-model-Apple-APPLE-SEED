@@ -176,6 +176,7 @@ def main():
     parser.add_argument("--data-dir", type=str, default=str(TRAIN_TEXT.parent), help="Directory containing train.txt and val.txt.")
     parser.add_argument("--checkpoint-dir", type=str, default=str(CHECKPOINT_DIR), help="Separate directory for checkpoints and token cache.")
     parser.add_argument("--resume", type=str, default=None)
+    parser.add_argument("--init-from", type=str, default=None, help="Initialize model weights from a checkpoint without restoring optimizer or step.")
     parser.add_argument("--no-resume", action="store_true")
     args = parser.parse_args()
 
@@ -227,12 +228,28 @@ def main():
 
     start_step = 0
     best_val_loss = float("inf")
-    resume_path = Path(args.resume)
-    if not args.no_resume and resume_path.exists():
-        start_step, best_val_loss = load_checkpoint(
-            resume_path, model, optimizer, scaler, device
-        )
-        print(f"[resume] Loaded {resume_path.name} at step {start_step:,}")
+    if args.init_from:
+        init_path = Path(args.init_from).expanduser()
+        if not init_path.exists():
+            raise FileNotFoundError(f"Initialization checkpoint not found: {init_path}")
+        try:
+            init_checkpoint = torch.load(init_path, map_location="cpu", weights_only=False)
+        except TypeError:
+            init_checkpoint = torch.load(init_path, map_location="cpu")
+        if "model" not in init_checkpoint:
+            raise ValueError(f"Checkpoint has no model weights: {init_path}")
+        saved_config = init_checkpoint.get("model_config")
+        if saved_config is not None and saved_config != model_config:
+            raise ValueError("Checkpoint model_config does not match the current model configuration.")
+        model.load_state_dict(init_checkpoint["model"])
+        print(f"[init-from] Loaded model weights only from {init_path.name}; optimizer and step reset.")
+    elif not args.no_resume:
+        resume_path = Path(args.resume)
+        if resume_path.exists():
+            start_step, best_val_loss = load_checkpoint(
+                resume_path, model, optimizer, scaler, device
+            )
+            print(f"[resume] Loaded {resume_path.name} at step {start_step:,}")
 
     if start_step >= args.max_iters:
         print(
