@@ -9,7 +9,7 @@ from pathlib import Path
 def clean(text):
     text = unicodedata.normalize("NFKC", str(text))
     text = text.replace("\\x00", " ")
-    text = re.sub(r"[\\u200b-\\u200f\\ufeff]", "", text)
+    text = re.sub(r"[\u200b-\u200f\ufeff]", "", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
