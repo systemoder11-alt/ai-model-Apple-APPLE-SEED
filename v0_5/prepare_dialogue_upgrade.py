@@ -133,14 +133,9 @@ def main():
     dialogue_story_train = sample_replay(
         story_train, int(len(dialogue_train) * args.story_replay_ratio), args.seed + 7
     )
-    dialogue_base_val = sample_replay(
-        base_val, max(1, int(len(dialogue_val) * args.base_replay_ratio)), args.seed + 8
-    )
-    dialogue_story_val = sample_replay(
-        story_val, max(1, int(len(dialogue_val) * args.story_replay_ratio)), args.seed + 9
-    )
     dialogue_stage_train = dialogue_train + dialogue_base_train + dialogue_story_train
-    dialogue_stage_val = dialogue_val + dialogue_base_val + dialogue_story_val
+    # Keep dialogue validation pure: only held-out user/assistant pairs belong here.
+    dialogue_stage_val = dialogue_val
     random.Random(args.seed + 10).shuffle(dialogue_stage_train)
     random.Random(args.seed + 11).shuffle(dialogue_stage_val)
 
