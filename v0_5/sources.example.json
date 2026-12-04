@@ -1,0 +1,13 @@
+{
+  "sources": [
+    {
+      "name": "Korean Wikipedia cleaned text",
+      "path": "data/raw/kowiki.jsonl",
+      "text_field": "text",
+      "license": "CC BY-SA 4.0 (Wikipedia article text)",
+      "source_url": "https://huggingface.co/datasets/shopkeeper/kowiki-cleaned-070126",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "permitted_use": "Use only after reviewing the dataset card and applicable Wikipedia attribution/share-alike terms. Do not redistribute the raw corpus without checking all conditions."
+    }
+  ]
+}
