@@ -54,6 +54,7 @@ def main():
         default=str(DEFAULT_CHECKPOINT),
         help="Checkpoint path (default: v0.5 best checkpoint).",
     )
+    parser.add_argument("--tokenizer", type=str, default=str(TOKENIZER_PREFIX.with_suffix(".model")), help="Tokenizer model path.")
     parser.add_argument("--prompt", type=str, default=None, help="Generate once from this prompt.")
     parser.add_argument("--max-new-tokens", type=int, default=120)
     parser.add_argument("--temperature", type=float, default=0.8)
@@ -69,7 +70,7 @@ def main():
         parser.error("--top-k cannot be negative.")
 
     checkpoint_path = Path(args.checkpoint)
-    tokenizer_path = TOKENIZER_PREFIX.with_suffix(".model")
+    tokenizer_path = Path(args.tokenizer).expanduser().resolve()
     if not checkpoint_path.exists():
         raise FileNotFoundError(
             f"Checkpoint not found: {checkpoint_path}\n"
